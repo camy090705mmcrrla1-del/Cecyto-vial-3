@@ -1,0 +1,13 @@
+CECyTO VIAL - PROYECTO CONECTADO A SUPABASE
+
+Consulta LEEME_SUPABASE.txt para seguir la configuración paso a paso.
+
+Archivos principales:
+- index.html: página y formularios de acceso/registro.
+- estilos.css: estilos originales.
+- script.js: conexión con Supabase Auth, perfiles y resultados.
+- supabase/ajustes-seguridad.sql: políticas RLS adicionales.
+- supabase/functions/admin-users/index.ts: función segura para administrar cuentas.
+- img1.jpeg a img5.jpeg: imágenes del proyecto.
+
+No agregues claves secretas al código del navegador. Solo usa la clave publishable.

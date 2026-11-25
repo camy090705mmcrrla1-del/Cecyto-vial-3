@@ -1,0 +1,80 @@
+CECyTO VIAL - VERSIÓN CON SUPABASE
+==================================
+
+ESTADO
+------
+La página ya usa Supabase Auth para registro e inicio de sesión, guarda perfiles en
+public.profiles y registra resultados en public.quiz_results. El diseño, las secciones,
+las imágenes y el cuestionario original se conservan.
+
+IMPORTANTE: el panel de administración necesita que despliegues la Edge Function
+supabase/functions/admin-users/index.ts. El ZIP contiene el código de esa función.
+No coloques una clave service_role ni sb_secret en index.html o script.js.
+
+PASO 1. AJUSTE SQL
+------------------
+En Supabase > SQL Editor, crea una consulta nueva, pega el contenido de
+supabase/ajustes-seguridad.sql y pulsa Ejecutar.
+
+PASO 2. CREAR LA PRIMERA CUENTA ADMINISTRADORA
+---------------------------------------------
+1. Abre la web y registra la cuenta que será la administradora principal usando un
+   correo electrónico al que tengas acceso.
+2. Si Supabase solicita confirmar el correo, abre el mensaje y confirma la cuenta.
+3. En Supabase > SQL Editor, ejecuta esta consulta sustituyendo el correo:
+
+   UPDATE public.profiles
+   SET role = 'administrador'
+   WHERE id = (SELECT id FROM auth.users WHERE email = 'TU_CORREO_ADMIN');
+
+4. Cierra sesión en la página e inicia sesión nuevamente. El panel de administración
+   aparecerá para esa cuenta.
+
+Haz esta promoción únicamente para la cuenta principal que tú controlas. No compartas
+la sesión ni la contraseña de administrador.
+
+PASO 3. DESPLEGAR LA FUNCIÓN ADMIN-USERS
+---------------------------------------
+La gestión de cuentas requiere una función de servidor porque nunca se debe poner la
+clave secreta de Supabase en el navegador.
+
+Opción recomendada (Supabase CLI):
+1. Instala Supabase CLI siguiendo la documentación oficial.
+2. En la terminal, desde la carpeta del proyecto, inicia sesión con `supabase login`.
+3. Vincula el proyecto con `supabase link --project-ref mduswhwjiszpvnoitgmi`.
+4. Despliega la función con:
+   supabase functions deploy admin-users
+
+La carpeta supabase/functions/admin-users ya está incluida en este ZIP.
+La función usa las variables de entorno administradas por Supabase y valida que quien
+la invoque tenga rol administrador antes de crear, editar o eliminar cuentas.
+
+Si prefieres hacerlo desde el Dashboard, abre Edge Functions y crea una función llamada
+admin-users; copia el contenido de supabase/functions/admin-users/index.ts y despliega.
+Si el editor del Dashboard no permite importar el archivo completo, usa Supabase CLI.
+
+PASO 4. PUBLICAR / PROBAR
+------------------------
+1. Mantén index.html, estilos.css, script.js y las imágenes en la misma carpeta.
+2. Abre la página mediante un servidor web o tu hosting (no es necesario usar archivos
+   separados para cada sección).
+3. Registra una cuenta de prueba normal y comprueba el inicio de sesión.
+4. Comprueba que se crea su fila en Table Editor > profiles.
+5. Responde el cuestionario y comprueba quiz_results.
+6. Prueba el panel administrador después de desplegar la función y promover la cuenta.
+
+DATOS DE CONEXIÓN
+-----------------
+El archivo script.js contiene la URL del proyecto y la clave publishable proporcionada.
+La clave publishable está diseñada para el navegador, pero la protección real depende
+siempre de RLS y de las políticas SQL.
+
+NOTAS
+-----
+- El registro público crea siempre rol 'usuario'; el formulario no permite escoger rol.
+- El administrador principal está protegido frente a cambios y eliminación desde el panel.
+- Los usuarios existentes guardados en localStorage no se migran automáticamente.
+  Deberán crear cuenta en Supabase o planear una migración por separado.
+- El enlace del reglamento se conserva en localStorage del navegador, no en la nube.
+- El cuestionario conserva las cinco preguntas originales.
+- Si Auth exige confirmación de correo, el usuario debe confirmar antes de iniciar sesión.
